@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>Sales CSV to Staging</name>
+    <description>Reads the sample sales CSV and loads staging.stg_sales. Configure the path and database connection before running.</description>
+    <extended_description/>
+    <trans_version/>
+    <trans_type>Normal</trans_type>
+    <directory>/</directory>
+    <parameters>
+      <parameter><name>INPUT_CSV</name><default_value>../data/sales_source.csv</default_value><description>Path to extracted sales_source.csv</description></parameter>
+    </parameters>
+    <log>
+      <trans-log-table><connection/><schema/><table/></trans-log-table>
+      <perf-log-table><connection/><schema/><table/></perf-log-table>
+      <channel-log-table><connection/><schema/><table/></channel-log-table>
+      <step-log-table><connection/><schema/><table/></step-log-table>
+    </log>
+    <maxdate><connection/><table/><field/><offset>0.0</offset><maxdiff>0.0</maxdiff></maxdate>
+    <size_rowset>10000</size_rowset>
+    <sleep_time_empty>50</sleep_time_empty>
+    <sleep_time_full>50</sleep_time_full>
+    <unique_connections>Y</unique_connections>
+    <feedback_shown>Y</feedback_shown>
+  </info>
+  <connection>
+    <name>sales_dw</name><server>localhost</server><type>POSTGRESQL</type><access>Native</access>
+    <database>sales_dw</database><port>5432</port><username>postgres</username><password>CHANGE_ME</password>
+    <servername/><data_tablespace/><index_tablespace/><attributes>
+      <attribute><code>PORT_NUMBER</code><attribute>5432</attribute></attribute>
+      <attribute><code>USE_POOLING</code><attribute>N</attribute></attribute>
+    </attributes>
+  </connection>
+  <order><hop><from>Text file input</from><to>Select values</to><enabled>Y</enabled></hop><hop><from>Select values</from><to>Table output</to><enabled>Y</enabled></hop></order>
+  <step>
+    <name>Text file input</name><type>TextFileInput</type><description/>
+    <distribute>Y</distribute><copies>1</copies><partitioning><method>none</method><schema_name/></partitioning>
+    <accept_filenames> N </accept_filenames><passing_through_fields>N</passing_through_fields><accept_field>N</accept_field>
+    <separator>,</separator><enclosure>"</enclosure><header>Y</header><nr_header_lines>1</nr_header_lines>
+    <file><name>${INPUT_CSV}</name><file_required>N</file_required><filemask/><exclude_filemask/><file_required_field/></file>
+    <filters/><fields>
+      <field><name>transaction_id</name><type>String</type><format/><currency/><decimal/><group/><length>20</length><precision>-1</precision><trim_type>both</trim_type><repeat>N</repeat></field>
+      <field><name>sale_date</name><type>Date</type><format>yyyy-MM-dd</format><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>both</trim_type><repeat>N</repeat></field>
+      <field><name>customer_id</name><type>String</type><length>20</length><trim_type>both</trim_type></field>
+      <field><name>customer_name</name><type>String</type><length>100</length><trim_type>both</trim_type></field>
+      <field><name>customer_city</name><type>String</type><length>80</length><trim_type>both</trim_type></field>
+      <field><name>customer_segment</name><type>String</type><length>40</length><trim_type>both</trim_type></field>
+      <field><name>product_id</name><type>String</type><length>20</length><trim_type>both</trim_type></field>
+      <field><name>product_name</name><type>String</type><length>100</length><trim_type>both</trim_type></field>
+      <field><name>category</name><type>String</type><length>60</length><trim_type>both</trim_type></field>
+      <field><name>brand</name><type>String</type><length>60</length><trim_type>both</trim_type></field>
+      <field><name>store_id</name><type>String</type><length>20</length><trim_type>both</trim_type></field>
+      <field><name>store_name</name><type>String</type><length>100</length><trim_type>both</trim_type></field>
+      <field><name>store_city</name><type>String</type><length>80</length><trim_type>both</trim_type></field>
+      <field><name>region</name><type>String</type><length>60</length><trim_type>both</trim_type></field>
+      <field><name>quantity</name><type>Integer</type><length>-1</length><precision>0</precision></field>
+      <field><name>unit_price</name><type>Number</type><length>12</length><precision>2</precision></field>
+      <field><name>discount_amount</name><type>Number</type><length>12</length><precision>2</precision></field>
+    </fields>
+    <limit>0</limit><error_ignored>N</error_ignored><error_line_skipped>N</error_line_skipped>
+    <bad_line_files_destination/><bad_line_files_extension>errors</bad_line_files_extension><error_line_files_destination/>
+    <line_number_files_destination/><line_number_files_extension>txt</line_number_files_extension><file_format> mixed </file_format>
+    <encoding>UTF-8</encoding><include_filename>N</include_filename><include_row_number>N</include_row_number>
+    <rownum_by_file>N</rownum_by_file><format>unix</format>    <shortFileName_field/><path_field/><hidden_field/><lastModificationTime_field/><uri_field/><rootUri_field/><extension_field/><size_field/><IsHidden_field/>
+    <lastModificationDate_field/><fileName_field/><directory_field/><doNotFailIfNoFile>Y</doNotFailIfNoFile>
+    <file_error_field/><file_error_message_field/><file_error_ignored_field/><file_error_line_field/>
+    <date_format_lenient>N</date_format_lenient><date_format_locale>en_US</date_format_locale>
+    <error_handling><error_ignored>N</error_ignored><error_line_skipped>N</error_line_skipped></error_handling>
+    <GUI><xloc>120</xloc><yloc>120</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Select values</name><type>SelectValues</type><description/>
+    <fields><select_unspecified>N</select_unspecified><meta>
+      <name>transaction_id</name><rename/><length>-2</length><precision>-2</precision></meta>
+    </fields>
+    <GUI><xloc>360</xloc><yloc>120</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Table output</name><type>TableOutput</type><description/>
+    <connection>sales_dw</connection><schema>staging</schema><table>stg_sales</table>
+    <commit>500</commit><truncate>N</truncate><ignore_errors>N</ignore_errors><use_batch>Y</use_batch>
+    <specify_fields>Y</specify_fields><partitioning_enabled>N</partitioning_enabled><tablename_in_field>N</tablename_in_field>
+    <tablename_field/><tablename_in_table>N</tablename_in_table><return_keys>N</return_keys><return_field/>
+    <fields>
+      <field><column_name>transaction_id</column_name><stream_name>transaction_id</stream_name></field>
+      <field><column_name>sale_date</column_name><stream_name>sale_date</stream_name></field>
+      <field><column_name>customer_id</column_name><stream_name>customer_id</stream_name></field>
+      <field><column_name>customer_name</column_name><stream_name>customer_name</stream_name></field>
+      <field><column_name>customer_city</column_name><stream_name>customer_city</stream_name></field>
+      <field><column_name>customer_segment</column_name><stream_name>customer_segment</stream_name></field>
+      <field><column_name>product_id</column_name><stream_name>product_id</stream_name></field>
+      <field><column_name>product_name</column_name><stream_name>product_name</stream_name></field>
+      <field><column_name>category</column_name><stream_name>category</stream_name></field>
+      <field><column_name>brand</column_name><stream_name>brand</stream_name></field>
+      <field><column_name>store_id</column_name><stream_name>store_id</stream_name></field>
+      <field><column_name>store_name</column_name><stream_name>store_name</stream_name></field>
+      <field><column_name>store_city</column_name><stream_name>store_city</stream_name></field>
+      <field><column_name>region</column_name><stream_name>region</stream_name></field>
+      <field><column_name>quantity</column_name><stream_name>quantity</stream_name></field>
+      <field><column_name>unit_price</column_name><stream_name>unit_price</stream_name></field>
+      <field><column_name>discount_amount</column_name><stream_name>discount_amount</stream_name></field>
+    </fields>
+    <GUI><xloc>600</xloc><yloc>120</yloc><draw>Y</draw></GUI>
+  </step>
+  <step_error_handling/><slave-transformation/><attributes/>
+</transformation>
